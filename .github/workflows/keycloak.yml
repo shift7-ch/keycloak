@@ -12,7 +12,8 @@ on:
 
 env:
   NODE_VERSION: 26
-  THEME_RESOURCES: themes/cryptomator/common/resources
+  JAVA_VERSION: 25 # Katta Addition
+  THEME_RESOURCES: themes/katta/common/resources
 
 defaults:
   run:
@@ -63,6 +64,17 @@ jobs:
       - name: Build Theme
         working-directory: ${{ env.THEME_RESOURCES }}
         run: pnpm run build
+        # / katta start addition
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'maven'
+      - name: Generate and test token exchange spi
+        working-directory: keycloak
+        run: >
+          mvn -B clean verify
+        # \ katta end addition
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - name: Set up Docker Buildx
@@ -81,11 +93,11 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            ghcr.io/cryptomator/keycloak:${{ steps.tag.outputs.tag }}
+            ghcr.io/shift7-ch/keycloak:${{ steps.tag.outputs.tag }}
       - name: Generate artifact attestation
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ghcr.io/cryptomator/keycloak
+          subject-name: ghcr.io/shift7-ch/keycloak
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
 
@@ -100,7 +112,7 @@ jobs:
       - name: Create draft release
         run: |
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$TAG" --generate-notes \
-            --notes "Image: \`ghcr.io/cryptomator/keycloak:${TAG}@${DIGEST}\`"
+            --notes "Image: \`ghcr.io/shift7-ch/keycloak:${TAG}@${DIGEST}\`"
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.build-image.outputs.tag }}
