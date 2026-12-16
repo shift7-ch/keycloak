@@ -12,10 +12,10 @@ RUN dnf install --installroot /mnt/rootfs curl --releasever 9 --setopt install_w
 
 
 FROM quay.io/keycloak/keycloak:26.8.2-3@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
-LABEL maintainer="info@skymatic.de"
+LABEL maintainer="info@shift7.ch"
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 COPY --from=ubi-micro-build /mnt/rootfs /
-COPY /themes/cryptomator /opt/keycloak/themes/cryptomator
+COPY /themes/katta /opt/keycloak/themes/katta
 
 # distrust the CA root affected by the eMudhra key compromise (2026-10-17), the distro bundle may not have dropped it yet.
 # The JVM's cacerts is a symlink to /etc/pki/ca-trust/extracted/java/cacerts, so update-ca-trust covers Keycloak's trust store, too.
