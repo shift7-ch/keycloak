@@ -71,7 +71,6 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           cache: 'maven'
       - name: Generate and test token exchange spi
-        working-directory: keycloak
         run: >
           mvn -B clean verify
         # \ katta end addition
